@@ -25,10 +25,12 @@ public class CommandTests
     static ClientView Build(JsonObject root) => ClientView.Build(root, true, Now);
 
     [Fact]
-    public void FinishAllGoesOnlyToFoldingGroups()
+    public void FinishAllIsOneCommandForAllGroups()
     {
+        // One command without a group: per-group commands sent together would be
+        // dropped by the client after the first (same timestamp second).
         var v = Build(Fixture());
-        Assert.Equal(["Nvidia", "Ellesmere"], v.CommandTargets(null, RunState.Finish));
+        Assert.Null(v.CommandTargets(null, RunState.Finish));
     }
 
     [Fact]
@@ -76,7 +78,6 @@ public class CommandTests
         var v = Build(root);
         Assert.Equal(RunState.Finish, v.MachineState);
         Assert.True(v.CanFinish);
-        Assert.Empty(v.CommandTargets(null, RunState.Finish)!); // nothing left to finish
     }
 
     [Fact]
@@ -87,8 +88,21 @@ public class CommandTests
         Update(root, """["groups","Ellesmere","config","paused",true]""");
         var v = Build(root);
         Assert.Equal(RunState.Pause, v.MachineState);
-        Assert.False(v.CanFinish);
-        Assert.Empty(v.CommandTargets(null, RunState.Finish)!);
+        Assert.False(v.CanFinish); // Finish all is greyed out
+    }
+
+    [Fact]
+    public void CommandTimesAreAtLeastASecondApart()
+    {
+        var t0 = new DateTime(2026, 12, 3, 12, 0, 0, 900, DateTimeKind.Utc);
+        Assert.Equal(t0, FahConnection.NextCommandTime(t0, null));
+        // A second command 50 ms later moves to the next whole second.
+        var t1 = FahConnection.NextCommandTime(t0.AddMilliseconds(50), t0);
+        Assert.Equal(t0.AddSeconds(1), t1);
+        Assert.True(t1.Second > t0.Second);
+        // Later commands use the clock again.
+        var later = t0.AddSeconds(10);
+        Assert.Equal(later, FahConnection.NextCommandTime(later, t1));
     }
 
     [Fact]

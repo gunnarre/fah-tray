@@ -78,15 +78,25 @@ public sealed class ClientView
 
     /// <summary>
     /// The groups a command goes to: null for one command to all groups, or a list of
-    /// group names (possibly empty) for one command each. Finish skips paused groups,
-    /// because the client would mark them finishing while leaving them paused; groups
-    /// already finishing need nothing.
+    /// group names (possibly empty) for one command each.
+    /// <para>
+    /// Any command for all groups is one command without a group, which the client
+    /// applies to every group (Groups.cpp), as Web Control sends it. Finish for all
+    /// also sets finish on paused groups, but they stay paused and show as paused, and
+    /// the client clears the flag when they are folded again. (One command per group
+    /// would not work: the client drops a state command that isn't later than the last
+    /// one it accepted, App.cpp, so a burst loses all but the first.)
+    /// </para>
+    /// <para>
+    /// Finish on one group is only sent when it is folding: a paused group can only be
+    /// folded, as in Web Control.
+    /// </para>
     /// </summary>
     public IReadOnlyList<string>? CommandTargets(string? group, RunState action)
     {
-        if (action != RunState.Finish) return group is null ? null : [group];
-        return Groups.Where(g => (group is null || g.Key == group) && g.State == RunState.Fold)
-            .Select(g => g.Key).ToList();
+        if (group is null) return null;
+        if (action == RunState.Finish && !Groups.Any(g => g.Key == group && g.State == RunState.Fold)) return [];
+        return [group];
     }
     public string StateText { get; init; } = "";
     public TrayBadge Badge { get; init; }

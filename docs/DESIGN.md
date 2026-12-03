@@ -7,7 +7,7 @@ How fah-tray talks to the Folding@home client, and the rules behind what it show
 - **At a glance:** is everything progressing normally (PPD, ETA), and are there errors? Troubleshooting (logs, causes, settings) belongs in Web Control: when something is wrong the tray says so and links there, it doesn't try to diagnose.
 - **Local machine only.** Other machines linked in Web Control are ignored. No account sign-in, no machine list.
 - **Classic look**, modelled on the old FAHControl (v7) window: light grey, grouped boxes with titles, monospace tables, bright status cells, steel-blue progress bars.
-- **Controls:** Fold / Pause / Finish per resource group, plus for all groups. Nothing finer. As in Web Control, a paused group can only be folded: Finish is disabled for it, and "Finish all" goes only to the groups that are folding. (The client would accept Finish on a paused group, set `finish` and leave it paused.) Dumping a unit is left to Web Control; fah-tray only shows the Dumping / Dumped status. The toolbar, the group buttons and the tray menu all send through the same code (`ClientView.CommandTargets`). Everything else via **Open Web Control** (http://127.0.0.1:7396).
+- **Controls:** Fold / Pause / Finish per resource group, plus for all groups. Nothing finer. As in Web Control, a paused group can only be folded: Finish is disabled for it. "Finish all" is one command without a group, as Web Control sends it, and is disabled when every group is paused. It also sets `finish` on paused groups, but they stay paused (fah-tray shows them as paused) and the client clears the flag when they are folded. Dumping a unit is left to Web Control; fah-tray only shows the Dumping / Dumped status. The toolbar, the group buttons and the tray menu all send through the same code (`ClientView.CommandTargets`). Everything else via **Open Web Control** (http://127.0.0.1:7396).
 - **Show what the client reports.** Wrong device names or GPU assignments are client bugs, not something the tray corrects.
 
 ## Client WebSocket protocol
@@ -25,7 +25,7 @@ How fah-tray talks to the Folding@home client, and the rules behind what it show
 - Commands (`Remote.cpp`):
   - `{"cmd":"state","state":"fold"|"pause"|"finish","time":"<ISO-8601 UTC now>"}` applies to all groups.
   - Add `"group":"<name>"` for one group (`Groups.cpp`). The default group's name is the empty string `""`.
-  - Always send `time`: the client ignores a change older than the last one it accepted (`App::validateChange`).
+  - Always send `time`. The client drops a state command whose time, in whole seconds, isn't later than the last one it accepted (`App::validateChange`), so several commands sent at once lose all but the first. fah-tray sends "all groups" as one command and keeps each command's time at least a second after the previous one (the client allows 65 minutes of skew).
 
 ### State fields used
 

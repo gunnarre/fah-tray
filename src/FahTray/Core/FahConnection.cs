@@ -25,6 +25,8 @@ public sealed class FahConnection : IDisposable
     readonly SynchronizationContext ui;
     readonly CancellationTokenSource stop = new();
     ClientWebSocket? socket;
+    readonly SemaphoreSlim sendLock = new(1, 1); // a WebSocket allows one send at a time
+    DateTime? lastCommandTime;
 
     public ClientState State { get; } = new();
     public bool Connected { get; private set; }
@@ -107,22 +109,39 @@ public sealed class FahConnection : IDisposable
         {
             ["cmd"] = "state",
             ["state"] = state,
-            // The client ignores a change older than the last one it accepted (App.cpp).
-            ["time"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"),
+            ["time"] = NextTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ"),
         };
         if (group is not null) cmd["group"] = group;
         return SendAsync(cmd.ToJsonString());
     }
 
+    DateTime NextTime()
+    {
+        var t = NextCommandTime(DateTime.UtcNow, lastCommandTime);
+        lastCommandTime = t;
+        return t;
+    }
+
+    /// <summary>
+    /// The client drops a state command whose time, in whole seconds, isn't later than
+    /// the last one it accepted (App::validateChange). Keep each command at least a
+    /// second after the previous one so quick clicks aren't lost; the client allows
+    /// 65 minutes of clock skew.
+    /// </summary>
+    public static DateTime NextCommandTime(DateTime now, DateTime? last) =>
+        last is DateTime l && now < l.AddSeconds(1) ? l.AddSeconds(1) : now;
+
     async Task SendAsync(string text)
     {
         var ws = socket;
         if (ws is null || ws.State != WebSocketState.Open) return;
+        await sendLock.WaitAsync();
         try
         {
             await ws.SendAsync(Encoding.UTF8.GetBytes(text), WebSocketMessageType.Text, true, stop.Token);
         }
         catch (Exception) { } // the receive loop notices a broken connection and reconnects
+        finally { sendLock.Release(); }
     }
 
     void Post(Action action) => ui.Post(_ => { if (!stop.IsCancellationRequested) action(); }, null);
