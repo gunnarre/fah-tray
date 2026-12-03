@@ -18,7 +18,7 @@ public sealed class FinishWatcher
     public bool Update(ClientView view)
     {
         if (!view.Connected) return false; // wait for the client to come back
-        if (view.Groups.Count > 0 && view.AllState == RunState.Finish) { Armed = true; return false; }
+        if (view.MachineState == RunState.Finish) { Armed = true; return false; }
         if (!Armed) return false;
 
         if (view.AllStopped) { Armed = false; return true; }

@@ -41,6 +41,7 @@ static class Theme
     public static readonly Color Amber = C("#ffd36b");
     public static readonly Color Red = C("#ff6b5b");
     public static readonly Color Neutral = C("#e0e0e0");
+    public static readonly Color Disabled = C("#a8a8a8");
     public static readonly Color OfflineChip = C("#b8b8b8");
 
     public static readonly Font Ui = new("Segoe UI", 9f);

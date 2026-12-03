@@ -194,14 +194,16 @@ sealed class StatusForm : Form
         {
             var a = actions[i];
             var r = actionButtons[i];
-            bool pressed = view.Connected && view.AllState == a;
-            Theme.Bevel(g, r, pressed, view.Connected && r.Contains(mouse));
-            var color = !view.Connected ? Color.FromArgb(0xa8, 0xa8, 0xa8) : pressed ? Color.FromArgb(0x1a, 0x1a, 0x1a) : Color.FromArgb(0x6a, 0x6a, 0x6a);
+            bool pressed = view.Connected && view.MachineState == a;
+            // Finish needs a group that is folding; paused groups can only be folded.
+            bool enabled = view.Connected && (a != RunState.Finish || view.CanFinish);
+            Theme.Bevel(g, r, pressed, enabled && r.Contains(mouse));
+            var color = !enabled ? Theme.Disabled : pressed ? Color.FromArgb(0x1a, 0x1a, 0x1a) : Color.FromArgb(0x6a, 0x6a, 0x6a);
             Theme.ActionGlyph(g, a, new RectangleF(r.X + (r.Width - S(22)) / 2f, r.Y + S(9), S(22), S(22)), color, 1.4f * K * 22 / 24);
             string label = Theme.ActionLabel(a) + (Single ? "" : " all");
             Theme.Text(g, label, Theme.UiText, new Rectangle(r.X, r.Y + S(33), r.Width, S(20)),
-                view.Connected ? Color.Black : Color.Gray, TextFormatFlags.HorizontalCenter);
-            if (view.Connected) hits.Add((r, () => Command?.Invoke(null, a)));
+                enabled ? Color.Black : Theme.Disabled, TextFormatFlags.HorizontalCenter);
+            if (enabled) hits.Add((r, () => Command?.Invoke(null, a)));
         }
     }
 

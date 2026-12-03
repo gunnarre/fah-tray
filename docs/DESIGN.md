@@ -7,7 +7,7 @@ How fah-tray talks to the Folding@home client, and the rules behind what it show
 - **At a glance:** is everything progressing normally (PPD, ETA), and are there errors? Troubleshooting (logs, causes, settings) belongs in Web Control: when something is wrong the tray says so and links there, it doesn't try to diagnose.
 - **Local machine only.** Other machines linked in Web Control are ignored. No account sign-in, no machine list.
 - **Classic look**, modelled on the old FAHControl (v7) window: light grey, grouped boxes with titles, monospace tables, bright status cells, steel-blue progress bars.
-- **Controls:** Fold / Pause / Finish per resource group, plus for all groups. Nothing finer. Everything else via **Open Web Control** (http://127.0.0.1:7396).
+- **Controls:** Fold / Pause / Finish per resource group, plus for all groups. Nothing finer. As in Web Control, a paused group can only be folded: Finish is disabled for it, and "Finish all" goes only to the groups that are folding. (The client would accept Finish on a paused group, set `finish` and leave it paused.) Dumping a unit is left to Web Control; fah-tray only shows the Dumping / Dumped status. The toolbar, the group buttons and the tray menu all send through the same code (`ClientView.CommandTargets`). Everything else via **Open Web Control** (http://127.0.0.1:7396).
 - **Show what the client reports.** Wrong device names or GPU assignments are client bugs, not something the tray corrects.
 
 ## Client WebSocket protocol
@@ -31,7 +31,7 @@ How fah-tray talks to the Folding@home client, and the rules behind what it show
 
 - `info`: `mach_name`, `gpus` (map id like `gpu:101:00:00` → `{description, ...}`).
 - `groups`: map name → group.
-  - `config`: `paused`, `finish`, `cpus` (count), `gpus` (map id → `{enabled}`; every GPU is listed, check `enabled`). Group state: `finish` → Finishing, else `paused` → Paused, else Folding.
+  - `config`: `paused`, `finish`, `cpus` (count), `gpus` (map id → `{enabled}`; every GPU is listed, check `enabled`). Group state: `paused` → Paused (even with `finish` set), else `finish` → Finishing, else Folding.
   - `failed` (non-empty when the client paused the group after too many lost units), `failed_wus`, `lost_wus` (`Group.cpp`).
 - `units`: list of units.
   - `id` (stable key), `group`, `state` (ASSIGN / DOWNLOAD / CORE / RUN / FINISH / UPLOAD / CLEAN / DUMP), `result` once done (`credited`, `failed`, `expired`, `retries`, `rejected`, `missing`, `aborted`, `dumped`), `pause_reason`, `wait` (ISO time; waiting while now < wait), `delay`, `retries`. (`number` is only a counter and isn't shown.)
@@ -49,7 +49,7 @@ All derived values are computed in `src/FahTray/Core/ClientView.cs`.
 Opens above the tray on left-click, 540 px wide (scaled with DPI). It hides when it loses focus, on Esc and on its close button; clicking the tray icon toggles it.
 
 1. **Title line:** `Client: <mach_name>`, a green **Online** chip (grey **Offline** when disconnected) and the state: "Running", "Paused", "Finishing", mixed ("Running · 2 folding, 2 paused"), or "Paused by client · too many failed units".
-2. **Toolbar:** Fold all / Pause all / Finish all, icon above label. The button matching all groups' state looks pressed; none when the groups differ (a failed group counts as paused). Beside it a "Points Per Day" box with the total.
+2. **Toolbar:** Fold all / Pause all / Finish all, icon above label. Pressed: Pause when all groups are paused, Finish when some finish and none fold (paused groups take no part in a Finish), Fold when all fold; none otherwise. Finish all is disabled when every group is paused. Beside it a "Points Per Day" box with the total.
 3. **Folding Slots:** columns Project 52 px | Status 100 px | Description (rest, ellipsis) | Progress 104 px | ETA 62 px | PPD 74 px.
    - Rows are grouped under a heading per resource group, with the group's state chip and small Fold / Pause / Finish buttons. A group with no units shows an italic "No work unit".
    - **Only one group:** no heading. The toolbar buttons read Fold / Pause / Finish (no "all") and the box title carries the resources: "Folding Slots · 6 CPUs + 1 GPU".
@@ -85,7 +85,7 @@ A folding glyph plus a status badge; the highest matching state wins. Badges dif
 
 Tooltip: two short lines, "fah-tray · Folding" and "4,431,804 PPD · 3 of 4 folding" (units folding of units in folding slots; uploads don't count), plus "1 upload waiting" when an upload is retrying. Windows cuts tray tooltips at 127 characters, so it doesn't list units; the window does.
 
-Right-click menu: Show status · Open Web Control · Fold · Pause · Finish and stop (all groups; the current state checked) · Start with Windows · Notify on errors · Notify when Finish completes · Quit tray app (folding keeps running).
+Right-click menu: Show status · Open Web Control · Fold · Pause · Finish and stop (all groups, same rules as the toolbar; the current state checked) · Start with Windows · Notify on errors · Notify when Finish completes · Quit tray app (folding keeps running).
 
 ## Notifications
 

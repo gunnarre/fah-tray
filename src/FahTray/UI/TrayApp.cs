@@ -110,17 +110,28 @@ sealed class TrayApp : ApplicationContext
     void UpdateMenu()
     {
         bool on = view.Connected;
-        foldItem.Enabled = pauseItem.Enabled = finishItem.Enabled = on;
-        foldItem.Checked = on && view.AllState == RunState.Fold;
-        pauseItem.Checked = on && view.AllState == RunState.Pause;
-        finishItem.Checked = on && view.AllState == RunState.Finish;
+        foldItem.Enabled = pauseItem.Enabled = on;
+        finishItem.Enabled = on && view.CanFinish;
+        foldItem.Checked = on && view.MachineState == RunState.Fold;
+        pauseItem.Checked = on && view.MachineState == RunState.Pause;
+        finishItem.Checked = on && view.MachineState == RunState.Finish;
         startupItem.Checked = StartupEnabled;
         notifyErrorsItem.Checked = Setting(ErrorsSetting);
         notifyFinishItem.Checked = Setting(FinishSetting);
     }
 
-    void Send(string? group, RunState action) =>
-        _ = connection.SendStateAsync(Theme.ActionCommand(action), group);
+    /// <summary>
+    /// Every Fold / Pause / Finish goes through here: the toolbar, the group buttons and
+    /// the tray menu alike, so they all behave the same.
+    /// </summary>
+    void Send(string? group, RunState action)
+    {
+        var command = Theme.ActionCommand(action);
+        if (view.CommandTargets(group, action) is { } groups)
+            foreach (var g in groups) _ = connection.SendStateAsync(command, g);
+        else
+            _ = connection.SendStateAsync(command, null);
+    }
 
     void ToggleStatus()
     {

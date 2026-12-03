@@ -67,6 +67,27 @@ public sealed class ClientView
     public double TotalPpd { get; init; }
     /// <summary>The state all groups share, or null when they differ (or there are none).</summary>
     public RunState? AllState { get; init; }
+    /// <summary>
+    /// The state the all-groups buttons show as pressed: Pause when all are paused, Finish
+    /// when some finish and none fold (paused groups take no part in a Finish), Fold when
+    /// all fold; null otherwise.
+    /// </summary>
+    public RunState? MachineState { get; init; }
+    /// <summary>Finish only applies to groups that are folding; a paused group can only be folded.</summary>
+    public bool CanFinish => Groups.Any(g => g.State != RunState.Pause);
+
+    /// <summary>
+    /// The groups a command goes to: null for one command to all groups, or a list of
+    /// group names (possibly empty) for one command each. Finish skips paused groups,
+    /// because the client would mark them finishing while leaving them paused; groups
+    /// already finishing need nothing.
+    /// </summary>
+    public IReadOnlyList<string>? CommandTargets(string? group, RunState action)
+    {
+        if (action != RunState.Finish) return group is null ? null : [group];
+        return Groups.Where(g => (group is null || g.Key == group) && g.State == RunState.Fold)
+            .Select(g => g.Key).ToList();
+    }
     public string StateText { get; init; } = "";
     public TrayBadge Badge { get; init; }
     public string Tooltip { get; init; } = "";
@@ -142,7 +163,9 @@ public sealed class ClientView
             var config = g?["config"] as JsonObject;
             bool paused = Bool(config, "paused");
             bool finish = Bool(config, "finish");
-            var state = finish ? RunState.Finish : paused ? RunState.Pause : RunState.Fold;
+            // Paused wins: the client accepts Finish on a paused group (it sets finish but
+            // leaves the group paused), and nothing runs until it is folded again.
+            var state = paused ? RunState.Pause : finish ? RunState.Finish : RunState.Fold;
             string title = key == "" ? "Default group" : $"Group {key}";
 
             int cpus = (int)(Num(config, "cpus") ?? 0);
@@ -208,6 +231,10 @@ public sealed class ClientView
             Groups = groups,
             TotalPpd = total,
             AllState = all,
+            MachineState =
+                all is not null ? all :
+                groups.Any(x => x.State == RunState.Finish) && groups.All(x => x.State != RunState.Fold) ? RunState.Finish :
+                null,
             StateText = DescribeState(groups, all),
             Badge = badge,
             Tooltip = BuildTooltip(badge, groups, total),

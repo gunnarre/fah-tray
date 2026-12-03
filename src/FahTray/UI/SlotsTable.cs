@@ -147,12 +147,14 @@ sealed class SlotsTable : Control
             bx -= bw;
             var br = new Rectangle(bx, r.Y + (r.Height - bh) / 2, bw, bh);
             bool pressed = grp.State == a && !grp.Failed;
-            Theme.Bevel(g, br, pressed, br.Contains(mouse));
+            // A paused group can only be folded, as in Web Control: Finish does nothing to it.
+            bool enabled = !(a == RunState.Finish && grp.State == RunState.Pause);
+            Theme.Bevel(g, br, pressed, enabled && br.Contains(mouse));
             Theme.ActionGlyph(g, a, new RectangleF(br.X + S(7), br.Y + (bh - S(12)) / 2f, S(12), S(12)),
-                pressed ? Color.FromArgb(0x1a, 0x1a, 0x1a) : Color.FromArgb(0x6a, 0x6a, 0x6a), 2 * K * 12 / 24);
-            Theme.Text(g, label, Theme.Ui, new Rectangle(br.X + S(23), br.Y, bw - S(25), bh), Color.Black);
+                !enabled ? Theme.Disabled : pressed ? Color.FromArgb(0x1a, 0x1a, 0x1a) : Color.FromArgb(0x6a, 0x6a, 0x6a), 2 * K * 12 / 24);
+            Theme.Text(g, label, Theme.Ui, new Rectangle(br.X + S(23), br.Y, bw - S(25), bh), enabled ? Color.Black : Theme.Disabled);
             var key = grp.Key;
-            hits.Add((br, () => GroupCommand?.Invoke(key, a)));
+            if (enabled) hits.Add((br, () => GroupCommand?.Invoke(key, a)));
             bx -= S(2);
         }
 
