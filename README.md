@@ -24,7 +24,7 @@ The app talks to the client at `ws://127.0.0.1:7396/api/websocket` and reconnect
 
 ## Build and run
 
-Needs the .NET 8 SDK. The repo's `nuget.config` supplies nuget.org.
+Needs the .NET 10 SDK. The repo's `nuget.config` supplies nuget.org.
 
 ```powershell
 dotnet build
@@ -34,13 +34,13 @@ dotnet run --project src/FahTray
 
 Publish a single exe in one of two ways:
 
-- **Self-contained** (about 68 MB): runs on any Windows x64 machine, no .NET install needed.
+- **Self-contained** (about 50 MB): runs on any Windows x64 machine, no .NET install needed.
 
   ```powershell
   dotnet publish src/FahTray -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish/self-contained
   ```
 
-- **Framework-dependent** (about 250 KB): needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) on the machine. Compression only works for self-contained builds, so leave it out here.
+- **Framework-dependent** (about 260 KB): needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) on the machine. Compression only works for self-contained builds, so leave it out here.
 
   ```powershell
   dotnet publish src/FahTray -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish/framework-dependent

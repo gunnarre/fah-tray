@@ -104,7 +104,7 @@ Stored per user in the registry:
 ## Build notes
 
 - `nuget.config` in the repo adds nuget.org, for machines whose NuGet config has no package sources.
-- Single-file self-contained publish is about 68 MB. `IncludeNativeLibrariesForSelfExtract` (set in the csproj) packs the runtime's native DLLs into the exe. Trimming isn't supported for WinForms.
+- Single-file self-contained publish is about 50 MB (.NET 10). `IncludeNativeLibrariesForSelfExtract` (set in the csproj) packs the runtime's native DLLs into the exe. Trimming isn't supported for WinForms.
 - Windows PowerShell 5.1's `ConvertFrom-Json` can't read the client state (the default group's key is `""`); use `System.Text.Json`.
 
 ## Not yet checked
