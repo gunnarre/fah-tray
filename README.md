@@ -32,13 +32,19 @@ dotnet test
 dotnet run --project src/FahTray
 ```
 
-Publish one self-contained exe (about 68 MB, no .NET install needed):
+Publish a single exe in one of two ways:
 
-```powershell
-dotnet publish src/FahTray -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
-```
+- **Self-contained** (about 68 MB): runs on any Windows x64 machine, no .NET install needed.
 
-For machines that already have the .NET 8 Desktop Runtime, a framework-dependent build is under 1 MB: use `--self-contained false`.
+  ```powershell
+  dotnet publish src/FahTray -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish/self-contained
+  ```
+
+- **Framework-dependent** (about 250 KB): needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) on the machine. Compression only works for self-contained builds, so leave it out here.
+
+  ```powershell
+  dotnet publish src/FahTray -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish/framework-dependent
+  ```
 
 ### Snapshots
 
