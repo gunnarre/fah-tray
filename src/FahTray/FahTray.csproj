@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Product>fah-tray</Product>
+    <Version>0.1.0</Version>
+    <Authors>Gunnar René Øie</Authors>
+    <Copyright>Copyright (C) 2026 Gunnar René Øie. GPL-3.0-or-later.</Copyright>
+    <!-- Single-file publish: also pack the native runtime DLLs into the exe. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+</Project>

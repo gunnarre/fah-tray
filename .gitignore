@@ -1,0 +1,9 @@
+# Claude session export kept locally for extra context
+session-export-*/
+
+# .NET build output
+bin/
+obj/
+publish/
+*.user
+.vs/

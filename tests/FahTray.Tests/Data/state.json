@@ -1,0 +1,52 @@
+{
+  "info": {
+    "version": "8.5.6",
+    "os": "win32",
+    "cpus": 16,
+    "gpus": {
+      "gpu:101:00:00": {"type": "nvidia", "description": "NVIDIA GeForce GTX 1050 Ti", "supported": true},
+      "gpu:23:00:00": {"type": "amd", "description": "Ellesmere", "supported": true}
+    },
+    "mach_name": "TEST-PC",
+    "hostname": "TEST-PC"
+  },
+  "config": {"user": "someone", "team": 0, "cause": "unspecified"},
+  "groups": {
+    "": {
+      "config": {"paused": true, "finish": false, "cpus": 0,
+        "gpus": {"gpu:101:00:00": {"enabled": false}, "gpu:23:00:00": {"enabled": false}}}
+    },
+    "CPU": {
+      "config": {"paused": true, "finish": false, "cpus": 8,
+        "gpus": {"gpu:101:00:00": {"enabled": false}, "gpu:23:00:00": {"enabled": false}}}
+    },
+    "Nvidia": {
+      "config": {"paused": false, "finish": false, "cpus": 0,
+        "gpus": {"gpu:101:00:00": {"enabled": true}, "gpu:23:00:00": {"enabled": false}}},
+      "failed_wus": 0, "lost_wus": 0, "failed": ""
+    },
+    "Ellesmere": {
+      "config": {"paused": false, "finish": false, "cpus": 0,
+        "gpus": {"gpu:101:00:00": {"enabled": true}, "gpu:23:00:00": {"enabled": false}}},
+      "failed_wus": 0, "lost_wus": 0, "failed": ""
+    }
+  },
+  "units": [
+    {
+      "group": "Nvidia", "number": 1103, "cpus": 0, "gpus": ["gpu:101:00:00"], "state": "RUN",
+      "id": "unit-a", "paused": false, "progress": 0, "start_time": "2026-12-03T14:48:56Z",
+      "assignment": {"time": "2026-12-03T14:48:51Z", "project": 15510, "deadline": 172800, "timeout": 129600,
+        "credit": 18242, "gpus": ["gpu:101:00:00"], "core": {"type": "0x28"}},
+      "wu": {"run": 12, "clone": 28, "gen": 207},
+      "wu_progress": 0.198, "eta": "5h 41m", "ppd": 139242
+    },
+    {
+      "group": "Ellesmere", "number": 1104, "cpus": 0, "gpus": ["gpu:101:00:00"], "state": "RUN",
+      "id": "unit-b", "paused": false, "progress": 0, "start_time": "2026-12-03T14:50:31Z",
+      "assignment": {"time": "2026-12-03T14:50:28Z", "project": 15515, "deadline": 406080, "timeout": 302400,
+        "credit": 8111, "gpus": ["gpu:101:00:00"], "core": {"type": "0x28"}},
+      "wu": {"run": 30, "clone": 13, "gen": 55},
+      "wu_progress": 0.215, "eta": "5h 2m", "ppd": 110252
+    }
+  ]
+}
