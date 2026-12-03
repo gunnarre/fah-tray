@@ -2,7 +2,11 @@
 
 A small Windows tray app for the **local** Folding@home v8 client. At a glance it shows whether folding is progressing normally (PPD, progress, ETA) and flags errors. It also lets you Fold, Pause or Finish each resource group, or all of them. Anything deeper (logs, settings, diagnosis) is one click away in **Web Control** (http://127.0.0.1:7396).
 
-![Status window](docs/status.png)
+![Status window](docs/main_window.png)
+
+![Tray icon](docs/tray_icon.png)
+
+![Tray menu](docs/tray_menu.png)
 
 Tray badges, highest priority first: failed, offline, needs attention, paused, finishing, folding.
 
